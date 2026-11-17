@@ -13,6 +13,8 @@
   var title    = cfg.title    || 'Support';
   var subtitle = cfg.subtitle || 'How can we help?';
   var welcome  = cfg.welcome  || 'Hi! How can we help you today?';
+  // Notice strip under the header. Pass notice: '' in the widget config to hide it.
+  var notice   = cfg.notice === undefined ? 'Live chat for support & inquiries only' : cfg.notice;
 
   var SESSION_KEY = 'cvx_support_session_' + cfg.key;
   var session = {};
@@ -61,6 +63,15 @@
     }
     #cvx-header h4{margin:0;font-size:15px;font-weight:700;}
     #cvx-header p{margin:2px 0 0;font-size:12px;opacity:.85;}
+    #cvx-notice{
+      display:flex;align-items:center;gap:7px;flex-shrink:0;
+      padding:8px 18px;background:#ffffff;border-bottom:1px solid #e2e8f0;
+      font-size:11.5px;font-weight:600;color:#475569;letter-spacing:.01em;
+    }
+    #cvx-notice i{
+      width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0;
+      box-shadow:0 0 0 3px rgba(34,197,94,.2);
+    }
     #cvx-close-btn{
       background:rgba(255,255,255,.2);border:none;color:white;
       width:28px;height:28px;border-radius:50%;cursor:pointer;
@@ -175,6 +186,7 @@
       </div>
       <button id="cvx-close-btn">&#x2715;</button>
     </div>
+    ${notice ? `<div id="cvx-notice"><i></i><span>${escHtml(notice)}</span></div>` : ''}
     <div id="cvx-messages">
       <div id="cvx-typing"><div class="cvx-dots"><span></span><span></span><span></span></div></div>
     </div>
