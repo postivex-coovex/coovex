@@ -104,6 +104,8 @@
     }
     #cvx-info-form input:focus{border-color:${color};}
     #cvx-info-form input:last-child{margin-bottom:0;}
+    #cvx-info-form input.cvx-invalid{border-color:#dc2626;background:#fef2f2;}
+    #cvx-email-error{display:none;margin:-2px 0 6px;font-size:11.5px;color:#dc2626;}
     #cvx-file-preview{
       padding:8px 14px;background:white;border-top:1px solid #e9edf2;
       display:none;flex-wrap:wrap;gap:6px;max-height:120px;overflow-y:auto;flex-shrink:0;
@@ -192,7 +194,8 @@
     </div>
     <div id="cvx-info-form">
       <input id="cvx-name-input"  type="text"  placeholder="Your name (optional)" />
-      <input id="cvx-email-input" type="email" placeholder="Your email (for reply, optional)" />
+      <input id="cvx-email-input" type="email" placeholder="Your email (required)" required />
+      <div id="cvx-email-error">Please enter a valid email so we can reply to you.</div>
       <input id="cvx-phone-input" type="tel"   placeholder="Phone number (optional)" />
     </div>
     <div id="cvx-file-preview"></div>
@@ -221,6 +224,7 @@
   var replyInput    = panel.querySelector('#cvx-reply-input');
   var sendBtn       = panel.querySelector('#cvx-send-btn');
   var infoForm      = panel.querySelector('#cvx-info-form');
+  var emailError    = panel.querySelector('#cvx-email-error');
   var filePreview   = panel.querySelector('#cvx-file-preview');
   var fileInput     = panel.querySelector('#cvx-file-input');
   var attachBtn     = panel.querySelector('#cvx-attach-btn');
@@ -229,6 +233,10 @@
   if (session.email) emailInput.value = session.email;
   if (session.phone) phoneInput.value = session.phone;
   if (session.conversation_id) infoForm.style.display = 'none';
+  emailInput.addEventListener('input', function() {
+    emailInput.classList.remove('cvx-invalid');
+    emailError.style.display = 'none';
+  });
 
   // ── Helpers ──────────────────────────────────────────────────────
   function escHtml(str) {
@@ -425,6 +433,14 @@
     var email = emailInput.value.trim();
     var phone = phoneInput.value.trim();
     if (!msg && selectedFiles.length === 0) return;
+
+    // Email is mandatory to start a conversation (existing ones already have a session)
+    if (!session.conversation_id && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      emailInput.classList.add('cvx-invalid');
+      emailError.style.display = 'block';
+      emailInput.focus();
+      return;
+    }
 
     sendBtn.disabled = true;
     if (msg) addMsg(msg, true);

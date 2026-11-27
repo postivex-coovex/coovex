@@ -109,8 +109,11 @@ export async function POST(req: NextRequest) {
     if (existing) conversationId = existing.id
   }
 
-  // Create conversation if new
+  // Create conversation if new. Email is mandatory so the team can always reply.
   if (!conversationId) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return NextResponse.json({ error: 'A valid email is required' }, { status: 400, headers: CORS })
+    }
     const { data: conv, error: convErr } = await supabase
       .from('support_conversations')
       .insert({
